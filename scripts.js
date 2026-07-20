@@ -1,10 +1,27 @@
-var map = L.map("map").fitWorld();
+var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '© OpenStreetMap'
+});
 
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 19,
-  attribution:
-    '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-}).addTo(map);
+var osmHOT = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '© OpenStreetMap contributors, Tiles style by Humanitarian OpenStreetMap Team hosted by OpenStreetMap France'});
+
+var map = L.map('map', {
+    center: [39.73, -104.99],
+    zoom: 10,
+    layers: [osm, osmHOT]
+});
+
+var baseMaps = {
+    "OpenStreetMap": osm,
+    "OpenStreetMap.HOT": osmHOT
+};
+
+var overlayMaps = {};
+
+var layerControl = L.control.layers(baseMaps, overlayMaps).addTo(map);
+
 
 map.locate({ setView: true, maxZoom: 16 });
 
@@ -52,8 +69,8 @@ var orangeIcon = L.icon({
     popupAnchor:  [-3, -76] 
 });
 
-L.marker([51.5, -0.09], { icon: greenIcon }).addTo(map);
-L.marker([51.51, -0.1], { icon: redIcon }).addTo(map);
+L.marker([74.5, -40.09], { icon: greenIcon }).addTo(map);
+L.marker([29.51, 79.1], { icon: redIcon }).addTo(map);
 L.marker([51.52, -0.11], { icon: orangeIcon }).addTo(map);
 
 function onLocationError(e) {
@@ -78,7 +95,10 @@ var polygon = L.polygon([
 fetch("geoData.geojson")
   .then((res) => res.json())
   .then((data) => {
-    L.geoJSON(data.geojsonFeature).addTo(map);
+    var baseballStadium = L.geoJSON(data.features[0]).addTo(map);
+    var bermudaTriangle = L.geoJSON(data.features[1]).addTo(map);
+    var greatBritain = L.geoJSON(data.features[2]).addTo(map);
+    var continents = L.geoJSON(data.features[3]).addTo(map);
   })
   .catch((error) => {
     console.error("Error loading GeoJSON:", error);
@@ -91,10 +111,12 @@ polygon.bindPopup("I am a polygon.");
 var popup = L.popup();
 
 function onMapClick(e) {
-  var popuplat = e.latlng.lat.toFixed(5);
-  var popuplng = e.latlng.lng.toFixed(5);
+  var popuplat = e.latlng.lat.toFixed(3);
+  var popuplng = e.latlng.lng.toFixed(3);
 
-  var text = "You clicked at (" + popuplat + ", " + popuplng + ")";
+  var copyText = popuplat + ", " + popuplng;
+  navigator.clipboard.writeText(copyText)
+  var text = "Coppied (" + popuplat + ", " + popuplng + ") to clipboard";
 
   popup.setLatLng(e.latlng).setContent(text).openOn(map);
 }

@@ -67,3 +67,17 @@ body {
     height: 74vh;
   }
 }
+
+@media (max-height: 700px) {
+  #map {
+    top: 25%;
+    height: 70vh;
+  }
+}
+
+@media (max-height: 560px) {
+  #map {
+    top: 30%;
+    height: 65vh;
+  }
+}
